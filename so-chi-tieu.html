@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Chi Tiêu Theo Tag</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      transition: 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger-soft {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    .period-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .period-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      white-space: nowrap;
+      font-size: 13px;
+      width: auto;
+    }
+
+    .period-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .sum-box {
+      background: var(--primary-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sum-label {
+      font-size: 13px;
+      color: #1e40af;
+    }
+
+    .sum-amount {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-top: 2px;
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      width: auto;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-btn.selected {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-block;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .expense-item:last-child {
+      border-bottom: none;
+    }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .expense-note {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .expense-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .expense-right {
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .amount-text {
+      font-weight: 700;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .status-saved {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .status-open {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📒 Sổ Chi Tiêu Cá Nhân</h1>
+    <p>Tag: dt · sk · dn · xm · ct · bt · tieu</p>
+  </header>
+
+  <div class="container">
+    <!-- 1. CHỌN KỲ SỔ & NGÀY BẮT ĐẦU / KẾT THÚC -->
+    <div class="card">
+      <div class="card-title">
+        <span>Kỳ sổ & Lưu tháng</span>
+        <span id="periodStatus" class="status-open">Đang mở</span>
+      </div>
+
+      <div id="periodChips" class="period-list"></div>
+
+      <div class="row" style="margin-bottom: 8px;">
+        <div class="col">
+          <label>Tên sổ / Tháng</label>
+          <input type="text" id="periodName" placeholder="VD: Tháng 12/2026" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="col">
+          <label>Ngày bắt đầu viết sổ</label>
+          <input type="date" id="startDate" />
+        </div>
+        <div class="col">
+          <label>Ngày kết thúc viết sổ</label>
+          <input type="date" id="endDate" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <button class="btn-outline" onclick="saveCurrentPeriodRange()">Cập nhật ngày sổ</button>
+        </div>
+        <div class="col">
+          <button class="btn-primary" onclick="createNewPeriod()">+ Tạo sổ tháng mới</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button id="toggleSaveBtn" class="btn-success" onclick="toggleSaveMonth()">🔒 Lưu sổ tháng này</button>
+      </div>
+    </div>
+
+    <!-- 2. CỘNG TIỀN THEO MỤC MUỐN CỘNG -->
+    <div class="card">
+      <div class="card-title">
+        <span>Cộng tiền các mục đã chọn</span>
+        <button class="btn-outline" style="width:auto; padding:5px 10px; font-size:12px;" onclick="toggleAllSumTags()">Chọn / Bỏ tất cả</button>
+      </div>
+
+      <div class="sum-box">
+        <div class="sum-label">Tổng cộng các tag đang bật:</div>
+        <div class="sum-amount" id="customSumDisplay">0 đ</div>
+      </div>
+
+      <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
+        Chạm vào từng tag để cộng hoặc bỏ cộng vào tổng:
+      </div>
+      <div id="sumTagSelector" class="tag-grid"></div>
+    </div>
+
+    <!-- 3. NHẬP KHOẢN CHI MỚI -->
+    <div class="card" id="addExpenseCard">
+      <div class="card-title">Thêm khoản chi</div>
+
+      <div class="row" style="margin-bottom: 8px;">
+        <div class="col">
+          <label>Gõ nhanh mã tag (dt, sk, dn, xm, ct, bt, tieu)</label>
+          <input type="text" id="quickTagInput" placeholder="VD: ct" oninput="onQuickTagInput()" />
+        </div>
+        <div class="col">
+          <label>Hoặc chọn tag</label>
+          <select id="tagSelect" onchange="onSelectTagChange()"></select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 8px;">
+        <div class="col">
+          <label>Số tiền (VNĐ)</label>
+          <input type="number" id="amountInput" placeholder="VD: 35000" inputmode="numeric" />
+        </div>
+        <div class="col">
+          <label>Ngày chi</label>
+          <input type="date" id="expenseDateInput" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 10px;">
+        <label>Ghi chú</label>
+        <input type="text" id="noteInput" placeholder="VD: Cơm trưa văn phòng, đổ xăng..." />
+      </div>
+
+      <button class="btn-primary" onclick="addExpense()">+ Lưu khoản chi</button>
+    </div>
+
+    <!-- 4. DANH SÁCH KHOẢN CHI -->
+    <div class="card">
+      <div class="card-title">
+        <span>Danh sách khoản chi</span>
+        <span id="expenseCount" style="font-size:13px; color:var(--muted);">0 mục</span>
+      </div>
+      <div id="expenseList"></div>
+    </div>
+  </div>
+
+  <script>
+    const TAGS = [
+      { code: "dt",   name: "Điện thoại",         color: "#2563eb" },
+      { code: "sk",   name: "Sức khỏe",           color: "#db2777" },
+      { code: "dn",   name: "Điện nước",          color: "#d97706" },
+      { code: "xm",   name: "Xe máy",             color: "#475569" },
+      { code: "ct",   name: "Cơm trưa",           color: "#16a34a" },
+      { code: "bt",   name: "Bản thân",           color: "#9333ea" },
+      { code: "tieu", name: "Chi tiêu hàng tháng",color: "#dc2626" }
+    ];
+
+    const STORAGE_KEY = "so_chi_tieu_tag_v1";
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function plusDaysStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatMoney(num) {
+      return (Number(num) || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function getDefaultState() {
+      const start = todayStr();
+      const end = plusDaysStr(30);
+      return {
+        currentPeriodId: "p_1",
+        selectedSumTags: TAGS.map(t => t.code),
+        periods: [
+          {
+            id: "p_1",
+            name: "Sổ hiện tại",
+            startDate: start,
+            endDate: end,
+            isSaved: false,
+            expenses: []
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.periods || !parsed.periods.length) return getDefaultState();
+        return parsed;
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCurrentPeriod() {
+      return state.periods.find(p => p.id === state.currentPeriodId) || state.periods[0];
+    }
+
+    function initSelects() {
+      const select = document.getElementById("tagSelect");
+      select.innerHTML = TAGS.map(t => `<option value="${t.code}">${t.code} - ${t.name}</option>`).join("");
+      document.getElementById("expenseDateInput").value = todayStr();
+    }
+
+    function onQuickTagInput() {
+      const val = document.getElementById("quickTagInput").value.trim().toLowerCase();
+      const matched = TAGS.find(t => t.code === val);
+      if (matched) {
+        document.getElementById("tagSelect").value = matched.code;
+      }
+    }
+
+    function onSelectTagChange() {
+      document.getElementById("quickTagInput").value = document.getElementById("tagSelect").value;
+    }
+
+    function selectPeriod(id) {
+      state.currentPeriodId = id;
+      persistState();
+      syncPeriodInputs();
+      render();
+    }
+
+    function syncPeriodInputs() {
+      const p = getCurrentPeriod();
+      document.getElementById("periodName").value = p.name;
+      document.getElementById("startDate").value = p.startDate;
+      document.getElementById("endDate").value = p.endDate;
+    }
+
+    function saveCurrentPeriodRange() {
+      const p = getCurrentPeriod();
+      if (p.isSaved) {
+        alert("Sổ tháng này đang được lưu khóa. Hãy bấm 'Mở khóa sổ' trước khi sửa.");
+        return;
+      }
+      const name = document.getElementById("periodName").value.trim() || "Sổ chi tiêu";
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+
+      if (!start || !end) {
+        alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.");
+        return;
+      }
+      if (start > end) {
+        alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+        return;
+      }
+
+      p.name = name;
+      p.startDate = start;
+      p.endDate = end;
+      persistState();
+      render();
+      alert("Đã cập nhật ngày bắt đầu và kết thúc sổ!");
+    }
+
+    function createNewPeriod() {
+      const nameInput = document.getElementById("periodName").value.trim();
+      const start = document.getElementById("startDate").value || todayStr();
+      const end = document.getElementById("endDate").value || plusDaysStr(30);
+
+      if (start > end) {
+        alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+        return;
+      }
+
+      const newId = "p_" + Date.now();
+      const newPeriod = {
+        id: newId,
+        name: nameInput || `Sổ (${start} → ${end})`,
+        startDate: start,
+        endDate: end,
+        isSaved: false,
+        expenses: []
+      };
+
+      state.periods.unshift(newPeriod);
+      state.currentPeriodId = newId;
+      persistState();
+      render();
+      alert("Đã tạo sổ tháng mới!");
+    }
+
+    function toggleSaveMonth() {
+      const p = getCurrentPeriod();
+      p.isSaved = !p.isSaved;
+      persistState();
+      render();
+    }
+
+    function toggleSumTag(code) {
+      const idx = state.selectedSumTags.indexOf(code);
+      if (idx >= 0) {
+        state.selectedSumTags.splice(idx, 1);
+      } else {
+        state.selectedSumTags.push(code);
+      }
+      persistState();
+      renderSumSection();
+    }
+
+    function toggleAllSumTags() {
+      if (state.selectedSumTags.length === TAGS.length) {
+        state.selectedSumTags = [];
+      } else {
+        state.selectedSumTags = TAGS.map(t => t.code);
+      }
+      persistState();
+      renderSumSection();
+    }
+
+    function addExpense() {
+      const p = getCurrentPeriod();
+      if (p.isSaved) {
+        alert("Sổ tháng này đã được lưu khóa.");
+        return;
+      }
+
+      const tagCode = document.getElementById("tagSelect").value;
+      const amount = Number(document.getElementById("amountInput").value);
+      const date = document.getElementById("expenseDateInput").value || todayStr();
+      const note = document.getElementById("noteInput").value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("Vui lòng nhập số tiền lớn hơn 0.");
+        return;
+      }
+
+      p.expenses.unshift({
+        id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        tagCode,
+        amount,
+        date,
+        note
+      });
+
+      document.getElementById("amountInput").value = "";
+      document.getElementById("noteInput").value = "";
+      persistState();
+      render();
+    }
+
+    function deleteExpense(expenseId) {
+      const p = getCurrentPeriod();
+      if (p.isSaved) {
+        alert("Sổ tháng này đã được lưu khóa, không thể xóa.");
+        return;
+      }
+      p.expenses = p.expenses.filter(e => e.id !== expenseId);
+      persistState();
+      render();
+    }
+
+    function renderPeriodChips() {
+      const container = document.getElementById("periodChips");
+      container.innerHTML = state.periods.map(p => {
+        const active = p.id === getCurrentPeriod().id ? "active" : "";
+        const lockIcon = p.isSaved ? "🔒 " : "";
+        return `<button class="period-chip ${active}" onclick="selectPeriod('${p.id}')">${lockIcon}${p.name}</button>`;
+      }).join("");
+    }
+
+    function renderSumSection() {
+      const p = getCurrentPeriod();
+      const total = p.expenses
+        .filter(e => state.selectedSumTags.includes(e.tagCode))
+        .reduce((acc, e) => acc + Number(e.amount), 0);
+
+      document.getElementById("customSumDisplay").textContent = formatMoney(total);
+
+      const selector = document.getElementById("sumTagSelector");
+      selector.innerHTML = TAGS.map(t => {
+        const isSel = state.selectedSumTags.includes(t.code);
+        const tagSum = p.expenses
+          .filter(e => e.tagCode === t.code)
+          .reduce((acc, e) => acc + Number(e.amount), 0);
+
+        return `
+          <button class="tag-btn ${isSel ? "selected" : ""}" onclick="toggleSumTag('${t.code}')">
+            <input type="checkbox" ${isSel ? "checked" : ""} style="width:auto; margin:0;" onclick="event.stopPropagation(); toggleSumTag('${t.code}')" />
+            <strong>${t.code}</strong>
+            <span>(${formatMoney(tagSum)})</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderExpenses() {
+      const p = getCurrentPeriod();
+      const listEl = document.getElementById("expenseList");
+      document.getElementById("expenseCount").textContent = `${p.expenses.length} mục`;
+
+      if (!p.expenses.length) {
+        listEl.innerHTML = `<div class="empty">Chưa có khoản chi nào trong sổ này.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = p.expenses.map(e => {
+        const tag = TAGS.find(t => t.code === e.tagCode) || TAGS[6];
+        const delBtn = p.isSaved
+          ? ""
+          : `<button class="btn-danger-soft" onclick="deleteExpense('${e.id}')">Xóa</button>`;
+
+        return `
+          <div class="expense-item">
+            <div class="expense-left">
+              <span class="badge" style="background:${tag.color}">${tag.code}</span>
+              <div>
+                <div class="expense-note">${e.note || tag.name}</div>
+                <div class="expense-meta">${tag.name} · ${e.date}</div>
+              </div>
+            </div>
+            <div class="expense-right">
+              <span class="amount-text">${formatMoney(e.amount)}</span>
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const p = getCurrentPeriod();
+      renderPeriodChips();
+
+      const statusEl = document.getElementById("periodStatus");
+      const saveBtn = document.getElementById("toggleSaveBtn");
+      const addCard = document.getElementById("addExpenseCard");
+
+      if (p.isSaved) {
+        statusEl.textContent = "🔒 Đã lưu tháng";
+        statusEl.className = "status-saved";
+        saveBtn.textContent = "🔓 Mở khóa sổ để sửa";
+        saveBtn.className = "btn-outline";
+        addCard.style.opacity = "0.5";
+      } else {
+        statusEl.textContent = "Đang ghi chép";
+        statusEl.className = "status-open";
+        saveBtn.textContent = "🔒 Lưu sổ tháng này";
+        saveBtn.className = "btn-success";
+        addCard.style.opacity = "1";
+      }
+
+      renderSumSection();
+      renderExpenses();
+    }
+
+    initSelects();
+    syncPeriodInputs();
+    render();
+  </script>
+</body>
+</html>
